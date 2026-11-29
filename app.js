@@ -55,6 +55,9 @@
   const viewTabs = Array.from(document.querySelectorAll('.view-tab'));
   const panelRegister = document.getElementById('panel-register');
   const panelTimetable = document.getElementById('panel-timetable');
+  const panelCodes = document.getElementById('panel-codes');
+  const codesTbody = document.getElementById('codes-tbody');
+  const codesSummaryEl = document.getElementById('codes-summary');
   const panelCalendar = document.getElementById('panel-calendar');
   const panelTuition = document.getElementById('panel-tuition');
   const panelAi = document.getElementById('panel-ai');
@@ -1043,7 +1046,55 @@
     }
   }
 
+  function renderCodesPanel() {
+    if (!codesTbody) return;
+    if (codesSummaryEl) {
+      codesSummaryEl.textContent =
+        registered.length > 0
+          ? `Đang có ${registered.length} học phần đã đăng ký — bấm Copy để sao chép nhanh Mã lớp hoặc Mã môn.`
+          : 'Tổng hợp mã của các học phần bạn đã đăng ký để dán nhanh vào cổng ĐKHP.';
+    }
+    if (registered.length === 0) {
+      codesTbody.innerHTML = `
+        <tr>
+          <td colspan="5" style="text-align:center;padding:1.5rem;color:var(--text-muted);">
+            Chưa có học phần nào được đăng ký. Hãy chọn môn ở tab <strong>Đăng ký học phần</strong> trước.
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    codesTbody.innerHTML = registered
+      .map((sec, idx) => {
+        const maHPDisplay = getDisplayMaHP(sec);
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>
+              <div class="course-name">${escapeHtml(sec.tenHP)}</div>
+              ${sec.lopHoc ? `<div class="course-code">Lớp: ${escapeHtml(sec.lopHoc)}</div>` : ''}
+            </td>
+            <td>
+              <code>${escapeHtml(sec.maLHP)}</code>
+              <button type="button" class="copy-chip-btn" data-copy-text="${escapeHtml(sec.maLHP)}" data-copy-label="Mã lớp" title="Copy Mã lớp học phần">Copy</button>
+            </td>
+            <td>
+              ${
+                maHPDisplay
+                  ? `<code>${escapeHtml(maHPDisplay)}</code> <button type="button" class="copy-chip-btn" data-copy-text="${escapeHtml(maHPDisplay)}" data-copy-label="Mã môn" title="Copy Mã học phần">Copy</button>`
+                  : '<span class="muted">—</span>'
+              }
+            </td>
+            <td><strong>${escapeHtml(sec.soTC)}</strong></td>
+          </tr>
+        `;
+      })
+      .join('');
+  }
+
   function renderRegistered() {
+    renderCodesPanel();
     statCourses.textContent = String(registered.length);
     if (tabRegCount) tabRegCount.textContent = String(registered.length);
     const totalCredits = registered.reduce((sum, item) => sum + (Number(item.soTC) || 0), 0);
@@ -1973,6 +2024,51 @@
     });
   }
 
+  if (codesTbody) {
+    codesTbody.addEventListener('click', (e) => {
+      const copyBtn = e.target.closest('[data-copy-text]');
+      if (copyBtn) {
+        copyTextWithToast(copyBtn.dataset.copyText, copyBtn.dataset.copyLabel || 'Mã', copyBtn);
+      }
+    });
+  }
+
+  const btnPanelCopyLhp = document.getElementById('btn-panel-copy-lhp');
+  if (btnPanelCopyLhp) {
+    btnPanelCopyLhp.addEventListener('click', () => {
+      const list = registered.map((s) => String(s.maLHP || '').trim()).filter(Boolean);
+      if (list.length === 0) {
+        showImportStatus('Chưa có học phần nào đã đăng ký để copy Mã lớp.', 'error');
+        return;
+      }
+      copyTextWithToast(list.join('\n'), `${list.length} Mã lớp`, btnPanelCopyLhp);
+    });
+  }
+
+  const btnPanelCopyHp = document.getElementById('btn-panel-copy-hp');
+  if (btnPanelCopyHp) {
+    btnPanelCopyHp.addEventListener('click', () => {
+      const list = Array.from(new Set(registered.map((s) => getDisplayMaHP(s)).filter(Boolean)));
+      if (list.length === 0) {
+        showImportStatus('Chưa có Mã môn nào để copy.', 'error');
+        return;
+      }
+      copyTextWithToast(list.join('\n'), `${list.length} Mã môn`, btnPanelCopyHp);
+    });
+  }
+
+  const btnPanelCopyBoth = document.getElementById('btn-panel-copy-both');
+  if (btnPanelCopyBoth) {
+    btnPanelCopyBoth.addEventListener('click', () => {
+      if (registered.length === 0) {
+        showImportStatus('Chưa có học phần nào đã đăng ký để copy.', 'error');
+        return;
+      }
+      const lines = registered.map((s) => `${String(s.maLHP || '').trim()}\t${getDisplayMaHP(s)}`);
+      copyTextWithToast(lines.join('\n'), `bảng ${registered.length} môn (Mã lớp + Mã môn)`, btnPanelCopyBoth);
+    });
+  }
+
   conflictAlternativesEl.addEventListener('click', (e) => {
     const switchBtn = e.target.closest('[data-switch-lhp]');
     if (switchBtn) switchToSection(switchBtn.dataset.switchLhp);
@@ -2484,6 +2580,11 @@
     }
     panelRegister.hidden = !(viewMode === 'register' || viewMode === 'both');
     panelTimetable.hidden = !(viewMode === 'timetable' || viewMode === 'both');
+    if (panelCodes) {
+      const showCodes = viewMode === 'codes' || viewMode === 'both';
+      panelCodes.hidden = !showCodes;
+      if (showCodes) renderCodesPanel();
+    }
     if (panelCalendar) {
       const showCal = viewMode === 'calendar' || viewMode === 'both';
       panelCalendar.hidden = !showCal;

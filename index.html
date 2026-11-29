@@ -59,6 +59,9 @@
       <button type="button" role="tab" id="tab-timetable" class="view-tab" aria-selected="false" data-view="timetable">
         Xem Thời khóa biểu (<span id="tab-reg-count">0</span>)
       </button>
+      <button type="button" role="tab" id="tab-codes" class="view-tab" aria-selected="false" data-view="codes">
+        Copy Mã Lớp &amp; Môn
+      </button>
       <button type="button" role="tab" id="tab-calendar" class="view-tab" aria-selected="false" data-view="calendar">
         Lịch tháng
       </button>
@@ -202,6 +205,37 @@
               </tr>
             </thead>
             <tbody id="timetable-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- Panel: Copy Mã lớp & Mã môn -->
+    <div id="panel-codes" role="tabpanel" aria-labelledby="tab-codes" hidden>
+      <section class="card codes-section" aria-labelledby="codes-title">
+        <div class="section-header">
+          <div>
+            <h2 id="codes-title">Copy Mã Lớp Học Phần &amp; Mã Học Phần</h2>
+            <p class="muted" id="codes-summary">Tổng hợp mã của các học phần bạn đã đăng ký để dán nhanh vào cổng ĐKHP.</p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:0.45rem;">
+            <button type="button" id="btn-panel-copy-lhp" class="btn btn-sm btn-primary">Copy tất cả Mã lớp (LHP)</button>
+            <button type="button" id="btn-panel-copy-hp" class="btn btn-sm btn-outline">Copy tất cả Mã môn (HP)</button>
+            <button type="button" id="btn-panel-copy-both" class="btn btn-sm btn-success">Copy cả 2 cột (Excel)</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="catalog-table codes-table">
+            <thead>
+              <tr>
+                <th scope="col" style="width:52px;">STT</th>
+                <th scope="col">Tên học phần</th>
+                <th scope="col">Mã lớp học phần</th>
+                <th scope="col">Mã học phần</th>
+                <th scope="col" style="width:76px;">Số TC</th>
+              </tr>
+            </thead>
+            <tbody id="codes-tbody"></tbody>
           </table>
         </div>
       </section>
