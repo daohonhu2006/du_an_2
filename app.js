@@ -1007,7 +1007,7 @@
     return '';
   }
 
-  async function copyTextWithToast(text, label) {
+  async function copyTextWithToast(text, label, triggerBtn) {
     const value = String(text || '').trim();
     if (!value) {
       showImportStatus(`Không có ${label} để copy.`, 'error');
@@ -1025,6 +1025,17 @@
         ta.select();
         document.execCommand('copy');
         document.body.removeChild(ta);
+      }
+      if (triggerBtn) {
+        const origText = triggerBtn.dataset.origText || triggerBtn.textContent;
+        triggerBtn.dataset.origText = origText;
+        triggerBtn.textContent = 'Đã copy ✓';
+        triggerBtn.classList.add('is-copied');
+        clearTimeout(triggerBtn._copyTimer);
+        triggerBtn._copyTimer = setTimeout(() => {
+          triggerBtn.textContent = origText;
+          triggerBtn.classList.remove('is-copied');
+        }, 1500);
       }
       showImportStatus(`Đã copy ${label}: ${value}`, 'success');
     } catch (err) {
@@ -1068,8 +1079,10 @@
             <div class="reg-item-top">
               <div>
                 <div class="reg-item-title">${escapeHtml(sec.tenHP)}</div>
-                <div class="course-code">
-                  LHP: <code>${escapeHtml(sec.maLHP)}</code> <button type="button" class="copy-chip-btn" data-copy-text="${escapeHtml(sec.maLHP)}" data-copy-label="Mã LHP" title="Copy Mã lớp học phần">Copy</button>${maHPDisplay ? ` • HP: <code>${escapeHtml(maHPDisplay)}</code> <button type="button" class="copy-chip-btn" data-copy-text="${escapeHtml(maHPDisplay)}" data-copy-label="Mã HP" title="Copy Mã học phần">Copy</button>` : ''} • ${escapeHtml(sec.soTC)} TC
+                <div class="reg-code-row">
+                  <span class="reg-code-chip">Mã lớp: <code>${escapeHtml(sec.maLHP)}</code> <button type="button" class="copy-chip-btn" data-copy-text="${escapeHtml(sec.maLHP)}" data-copy-label="Mã lớp (LHP)" title="Copy Mã lớp học phần">Copy</button></span>
+                  ${maHPDisplay ? `<span class="reg-code-chip">Mã môn: <code>${escapeHtml(maHPDisplay)}</code> <button type="button" class="copy-chip-btn" data-copy-text="${escapeHtml(maHPDisplay)}" data-copy-label="Mã môn (HP)" title="Copy Mã học phần">Copy</button></span>` : ''}
+                  <span class="reg-tc-badge">${escapeHtml(sec.soTC)} TC</span>
                 </div>
               </div>
               <button type="button" class="btn btn-sm btn-danger-outline" data-drop="${escapeHtml(sec.maLHP)}">Hủy</button>
@@ -1907,7 +1920,7 @@
   catalogTbody.addEventListener('click', (e) => {
     const copyBtn = e.target.closest('[data-copy-text]');
     if (copyBtn) {
-      copyTextWithToast(copyBtn.dataset.copyText, copyBtn.dataset.copyLabel || 'Mã');
+      copyTextWithToast(copyBtn.dataset.copyText, copyBtn.dataset.copyLabel || 'Mã', copyBtn);
       return;
     }
     const regBtn = e.target.closest('[data-register]');
@@ -1929,7 +1942,7 @@
   registeredListEl.addEventListener('click', (e) => {
     const copyBtn = e.target.closest('[data-copy-text]');
     if (copyBtn) {
-      copyTextWithToast(copyBtn.dataset.copyText, copyBtn.dataset.copyLabel || 'Mã');
+      copyTextWithToast(copyBtn.dataset.copyText, copyBtn.dataset.copyLabel || 'Mã', copyBtn);
       return;
     }
     const dropBtn = e.target.closest('[data-drop]');
@@ -1941,10 +1954,10 @@
     btnCopyAllLhp.addEventListener('click', () => {
       const list = registered.map((s) => String(s.maLHP || '').trim()).filter(Boolean);
       if (list.length === 0) {
-        showImportStatus('Chưa có học phần nào đã đăng ký để copy Mã LHP.', 'error');
+        showImportStatus('Chưa có học phần nào đã đăng ký để copy Mã lớp.', 'error');
         return;
       }
-      copyTextWithToast(list.join('\n'), `${list.length} Mã LHP`);
+      copyTextWithToast(list.join('\n'), `${list.length} Mã lớp`, btnCopyAllLhp);
     });
   }
 
@@ -1953,10 +1966,10 @@
     btnCopyAllHp.addEventListener('click', () => {
       const list = Array.from(new Set(registered.map((s) => getDisplayMaHP(s)).filter(Boolean)));
       if (list.length === 0) {
-        showImportStatus('Chưa có Mã học phần nào để copy.', 'error');
+        showImportStatus('Chưa có Mã môn nào để copy.', 'error');
         return;
       }
-      copyTextWithToast(list.join('\n'), `${list.length} Mã học phần`);
+      copyTextWithToast(list.join('\n'), `${list.length} Mã môn`, btnCopyAllHp);
     });
   }
 

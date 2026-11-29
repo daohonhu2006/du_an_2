@@ -1687,3 +1687,30 @@ dialog.auth-modal {
   background: var(--huit-blue-soft);
   border-color: var(--huit-blue);
 }
+
+.copy-chip-btn.is-copied {
+  background: #dcfce7;
+  border-color: #16a34a;
+  color: #15803d;
+}
+
+.reg-code-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.6rem;
+  margin-top: 0.25rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.reg-code-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.reg-tc-badge {
+  font-weight: 600;
+  color: var(--text-main);
+}
