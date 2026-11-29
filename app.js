@@ -970,10 +970,12 @@
         }
 
         const secSess = getSectionSessions(sec);
-        const showMaHP = sec.maHP && sec.maHP !== normalizeHeader(sec.tenHP);
+        const maHPDisplay = getDisplayMaHP(sec);
         const subMeta = [
           sec.lopHoc ? `Lớp: ${escapeHtml(sec.lopHoc)}` : '',
-          showMaHP ? `Mã HP: ${escapeHtml(sec.maHP)}` : '',
+          maHPDisplay
+            ? `Mã HP: <code>${escapeHtml(maHPDisplay)}</code> <button type="button" class="copy-chip-btn" data-copy-text="${escapeHtml(maHPDisplay)}" data-copy-label="Mã HP" title="Copy Mã học phần">Copy</button>`
+            : '',
         ]
           .filter(Boolean)
           .join(' • ');
@@ -984,7 +986,7 @@
               ${subMeta ? `<div class="course-code">${subMeta}</div>` : ''}
               ${sec.ghiChu ? `<div><span class="badge badge-elearning">${escapeHtml(sec.ghiChu)}</span></div>` : ''}
             </td>
-            <td><code>${escapeHtml(sec.maLHP)}</code></td>
+            <td><code>${escapeHtml(sec.maLHP)}</code> <button type="button" class="copy-chip-btn" data-copy-text="${escapeHtml(sec.maLHP)}" data-copy-label="Mã LHP" title="Copy Mã lớp học phần">Copy</button></td>
             <td><strong>${escapeHtml(sec.soTC)}</strong></td>
             <td>${renderSessionCell(secSess.ltList, 'badge-lt', 'LT')}</td>
             <td>${renderSessionCell(secSess.thList, 'badge-th', 'TH')}</td>
@@ -994,6 +996,40 @@
         `;
       })
       .join('');
+  }
+
+  function getDisplayMaHP(sec) {
+    if (!sec) return '';
+    const raw = String(sec.maHP || '').trim();
+    if (raw && raw !== normalizeHeader(sec.tenHP)) return raw;
+    const lhp = String(sec.maLHP || '').trim();
+    if (/^\d{10,}$/.test(lhp)) return lhp.slice(0, -2);
+    return '';
+  }
+
+  async function copyTextWithToast(text, label) {
+    const value = String(text || '').trim();
+    if (!value) {
+      showImportStatus(`Không có ${label} để copy.`, 'error');
+      return;
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(value);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = value;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      showImportStatus(`Đã copy ${label}: ${value}`, 'success');
+    } catch (err) {
+      showImportStatus(`Không thể copy ${label}: ${err.message}`, 'error');
+    }
   }
 
   function renderRegistered() {
@@ -1015,6 +1051,7 @@
     registeredListEl.innerHTML = registered
       .map((sec) => {
         const secSess = getSectionSessions(sec);
+        const maHPDisplay = getDisplayMaHP(sec);
         const schedLines = [
           ...secSess.ltList.map(
             (lt) =>
@@ -1031,7 +1068,9 @@
             <div class="reg-item-top">
               <div>
                 <div class="reg-item-title">${escapeHtml(sec.tenHP)}</div>
-                <div class="course-code">${escapeHtml(sec.maLHP)} • ${escapeHtml(sec.soTC)} TC</div>
+                <div class="course-code">
+                  LHP: <code>${escapeHtml(sec.maLHP)}</code> <button type="button" class="copy-chip-btn" data-copy-text="${escapeHtml(sec.maLHP)}" data-copy-label="Mã LHP" title="Copy Mã lớp học phần">Copy</button>${maHPDisplay ? ` • HP: <code>${escapeHtml(maHPDisplay)}</code> <button type="button" class="copy-chip-btn" data-copy-text="${escapeHtml(maHPDisplay)}" data-copy-label="Mã HP" title="Copy Mã học phần">Copy</button>` : ''} • ${escapeHtml(sec.soTC)} TC
+                </div>
               </div>
               <button type="button" class="btn btn-sm btn-danger-outline" data-drop="${escapeHtml(sec.maLHP)}">Hủy</button>
             </div>
@@ -1698,7 +1737,7 @@
       const secSess = getSectionSessions(s);
       return {
         STT: idx + 1,
-        MaHP: s.maHP,
+        MaHP: getDisplayMaHP(s) || s.maHP,
         TenHP: s.tenHP,
         MaLHP: s.maLHP,
         LopHoc: s.lopHoc || '',
@@ -1866,6 +1905,11 @@
 
   // --- Event Listeners ---
   catalogTbody.addEventListener('click', (e) => {
+    const copyBtn = e.target.closest('[data-copy-text]');
+    if (copyBtn) {
+      copyTextWithToast(copyBtn.dataset.copyText, copyBtn.dataset.copyLabel || 'Mã');
+      return;
+    }
     const regBtn = e.target.closest('[data-register]');
     if (regBtn) {
       attemptRegister(regBtn.dataset.register);
@@ -1883,9 +1927,38 @@
   });
 
   registeredListEl.addEventListener('click', (e) => {
+    const copyBtn = e.target.closest('[data-copy-text]');
+    if (copyBtn) {
+      copyTextWithToast(copyBtn.dataset.copyText, copyBtn.dataset.copyLabel || 'Mã');
+      return;
+    }
     const dropBtn = e.target.closest('[data-drop]');
     if (dropBtn) unregisterSection(dropBtn.dataset.drop);
   });
+
+  const btnCopyAllLhp = document.getElementById('btn-copy-all-lhp');
+  if (btnCopyAllLhp) {
+    btnCopyAllLhp.addEventListener('click', () => {
+      const list = registered.map((s) => String(s.maLHP || '').trim()).filter(Boolean);
+      if (list.length === 0) {
+        showImportStatus('Chưa có học phần nào đã đăng ký để copy Mã LHP.', 'error');
+        return;
+      }
+      copyTextWithToast(list.join('\n'), `${list.length} Mã LHP`);
+    });
+  }
+
+  const btnCopyAllHp = document.getElementById('btn-copy-all-hp');
+  if (btnCopyAllHp) {
+    btnCopyAllHp.addEventListener('click', () => {
+      const list = Array.from(new Set(registered.map((s) => getDisplayMaHP(s)).filter(Boolean)));
+      if (list.length === 0) {
+        showImportStatus('Chưa có Mã học phần nào để copy.', 'error');
+        return;
+      }
+      copyTextWithToast(list.join('\n'), `${list.length} Mã học phần`);
+    });
+  }
 
   conflictAlternativesEl.addEventListener('click', (e) => {
     const switchBtn = e.target.closest('[data-switch-lhp]');

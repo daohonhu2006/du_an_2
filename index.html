@@ -155,7 +155,11 @@
           <section class="card registered-section" aria-labelledby="registered-title">
             <div class="section-header compact">
               <h2 id="registered-title">Học phần đã đăng ký</h2>
-              <button type="button" id="btn-clear-registered" class="btn btn-sm btn-danger-outline">Xóa tất cả</button>
+              <div style="display:flex;flex-wrap:wrap;gap:0.35rem;">
+                <button type="button" id="btn-copy-all-lhp" class="btn btn-sm btn-outline" title="Copy tất cả Mã lớp học phần">Copy Mã LHP</button>
+                <button type="button" id="btn-copy-all-hp" class="btn btn-sm btn-outline" title="Copy tất cả Mã học phần">Copy Mã HP</button>
+                <button type="button" id="btn-clear-registered" class="btn btn-sm btn-danger-outline">Xóa tất cả</button>
+              </div>
             </div>
             <div id="registered-list" class="registered-list"></div>
           </section>

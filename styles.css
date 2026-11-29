@@ -1667,3 +1667,23 @@ dialog.auth-modal {
   border-color: var(--huit-blue);
   color: var(--huit-navy);
 }
+
+.copy-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--huit-blue);
+  border-radius: 5px;
+  padding: 0.08rem 0.35rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-left: 0.25rem;
+  vertical-align: middle;
+}
+
+.copy-chip-btn:hover {
+  background: var(--huit-blue-soft);
+  border-color: var(--huit-blue);
+}
