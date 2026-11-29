@@ -60,7 +60,7 @@
         Xem Thời khóa biểu (<span id="tab-reg-count">0</span>)
       </button>
       <button type="button" role="tab" id="tab-codes" class="view-tab" aria-selected="false" data-view="codes">
-        Copy Mã Lớp &amp; Môn
+        Copy Mã Môn &amp; Lớp
       </button>
       <button type="button" role="tab" id="tab-calendar" class="view-tab" aria-selected="false" data-view="calendar">
         Lịch tháng
@@ -159,8 +159,8 @@
             <div class="section-header compact">
               <h2 id="registered-title">Học phần đã đăng ký</h2>
               <div style="display:flex;flex-wrap:wrap;gap:0.35rem;">
-                <button type="button" id="btn-copy-all-lhp" class="btn btn-sm btn-outline" title="Copy tất cả Mã lớp học phần">Copy Mã lớp</button>
                 <button type="button" id="btn-copy-all-hp" class="btn btn-sm btn-outline" title="Copy tất cả Mã học phần">Copy Mã môn</button>
+                <button type="button" id="btn-copy-all-lhp" class="btn btn-sm btn-outline" title="Copy tất cả Mã lớp học phần">Copy Mã lớp</button>
                 <button type="button" id="btn-clear-registered" class="btn btn-sm btn-danger-outline">Xóa tất cả</button>
               </div>
             </div>
@@ -210,17 +210,17 @@
       </section>
     </div>
 
-    <!-- Panel: Copy Mã lớp & Mã môn -->
+    <!-- Panel: Copy Mã học phần & Mã lớp học phần -->
     <div id="panel-codes" role="tabpanel" aria-labelledby="tab-codes" hidden>
       <section class="card codes-section" aria-labelledby="codes-title">
         <div class="section-header">
           <div>
-            <h2 id="codes-title">Copy Mã Lớp Học Phần &amp; Mã Học Phần</h2>
+            <h2 id="codes-title">Copy Mã Học Phần &amp; Mã Lớp Học Phần</h2>
             <p class="muted" id="codes-summary">Tổng hợp mã của các học phần bạn đã đăng ký để dán nhanh vào cổng ĐKHP.</p>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:0.45rem;">
-            <button type="button" id="btn-panel-copy-lhp" class="btn btn-sm btn-primary">Copy tất cả Mã lớp (LHP)</button>
-            <button type="button" id="btn-panel-copy-hp" class="btn btn-sm btn-outline">Copy tất cả Mã môn (HP)</button>
+            <button type="button" id="btn-panel-copy-hp" class="btn btn-sm btn-primary">Copy tất cả Mã học phần</button>
+            <button type="button" id="btn-panel-copy-lhp" class="btn btn-sm btn-outline">Copy tất cả Mã lớp học phần</button>
             <button type="button" id="btn-panel-copy-both" class="btn btn-sm btn-success">Copy cả 2 cột (Excel)</button>
           </div>
         </div>
@@ -230,8 +230,8 @@
               <tr>
                 <th scope="col" style="width:52px;">STT</th>
                 <th scope="col">Tên học phần</th>
-                <th scope="col">Mã lớp học phần</th>
                 <th scope="col">Mã học phần</th>
+                <th scope="col">Mã lớp học phần</th>
                 <th scope="col" style="width:76px;">Số TC</th>
               </tr>
             </thead>

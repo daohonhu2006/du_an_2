@@ -1076,15 +1076,15 @@
               ${sec.lopHoc ? `<div class="course-code">Lớp: ${escapeHtml(sec.lopHoc)}</div>` : ''}
             </td>
             <td>
-              <code>${escapeHtml(sec.maLHP)}</code>
-              <button type="button" class="copy-chip-btn" data-copy-text="${escapeHtml(sec.maLHP)}" data-copy-label="Mã lớp" title="Copy Mã lớp học phần">Copy</button>
-            </td>
-            <td>
               ${
                 maHPDisplay
-                  ? `<code>${escapeHtml(maHPDisplay)}</code> <button type="button" class="copy-chip-btn" data-copy-text="${escapeHtml(maHPDisplay)}" data-copy-label="Mã môn" title="Copy Mã học phần">Copy</button>`
+                  ? `<code>${escapeHtml(maHPDisplay)}</code> <button type="button" class="copy-chip-btn" data-copy-text="${escapeHtml(maHPDisplay)}" data-copy-label="Mã học phần" title="Copy Mã học phần">Copy</button>`
                   : '<span class="muted">—</span>'
               }
+            </td>
+            <td>
+              <code>${escapeHtml(sec.maLHP)}</code>
+              <button type="button" class="copy-chip-btn" data-copy-text="${escapeHtml(sec.maLHP)}" data-copy-label="Mã lớp học phần" title="Copy Mã lớp học phần">Copy</button>
             </td>
             <td><strong>${escapeHtml(sec.soTC)}</strong></td>
           </tr>
@@ -1131,8 +1131,8 @@
               <div>
                 <div class="reg-item-title">${escapeHtml(sec.tenHP)}</div>
                 <div class="reg-code-row">
-                  <span class="reg-code-chip">Mã lớp: <code>${escapeHtml(sec.maLHP)}</code> <button type="button" class="copy-chip-btn" data-copy-text="${escapeHtml(sec.maLHP)}" data-copy-label="Mã lớp (LHP)" title="Copy Mã lớp học phần">Copy</button></span>
                   ${maHPDisplay ? `<span class="reg-code-chip">Mã môn: <code>${escapeHtml(maHPDisplay)}</code> <button type="button" class="copy-chip-btn" data-copy-text="${escapeHtml(maHPDisplay)}" data-copy-label="Mã môn (HP)" title="Copy Mã học phần">Copy</button></span>` : ''}
+                  <span class="reg-code-chip">Mã lớp: <code>${escapeHtml(sec.maLHP)}</code> <button type="button" class="copy-chip-btn" data-copy-text="${escapeHtml(sec.maLHP)}" data-copy-label="Mã lớp (LHP)" title="Copy Mã lớp học phần">Copy</button></span>
                   <span class="reg-tc-badge">${escapeHtml(sec.soTC)} TC</span>
                 </div>
               </div>
@@ -2064,8 +2064,8 @@
         showImportStatus('Chưa có học phần nào đã đăng ký để copy.', 'error');
         return;
       }
-      const lines = registered.map((s) => `${String(s.maLHP || '').trim()}\t${getDisplayMaHP(s)}`);
-      copyTextWithToast(lines.join('\n'), `bảng ${registered.length} môn (Mã lớp + Mã môn)`, btnPanelCopyBoth);
+      const lines = registered.map((s) => `${getDisplayMaHP(s)}\t${String(s.maLHP || '').trim()}`);
+      copyTextWithToast(lines.join('\n'), `bảng ${registered.length} môn (Mã học phần + Mã lớp)`, btnPanelCopyBoth);
     });
   }
 
