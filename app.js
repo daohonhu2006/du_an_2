@@ -2069,6 +2069,30 @@
     });
   }
 
+  const btnPanelCopyLhpComma = document.getElementById('btn-panel-copy-lhp-comma');
+  if (btnPanelCopyLhpComma) {
+    btnPanelCopyLhpComma.addEventListener('click', () => {
+      const list = registered.map((s) => String(s.maLHP || '').trim()).filter(Boolean);
+      if (list.length === 0) {
+        showImportStatus('Chưa có học phần nào đã đăng ký để copy.', 'error');
+        return;
+      }
+      copyTextWithToast(list.join(','), `${list.length} Mã lớp (dấu phẩy)`, btnPanelCopyLhpComma);
+    });
+  }
+
+  const btnPanelCopyPipe = document.getElementById('btn-panel-copy-pipe');
+  if (btnPanelCopyPipe) {
+    btnPanelCopyPipe.addEventListener('click', () => {
+      if (registered.length === 0) {
+        showImportStatus('Chưa có học phần nào đã đăng ký để copy.', 'error');
+        return;
+      }
+      const lines = registered.map((s) => `${getDisplayMaHP(s)}|${String(s.maLHP || '').trim()}`);
+      copyTextWithToast(lines.join('\n'), `${registered.length} cặp Mã HP|Mã LHP`, btnPanelCopyPipe);
+    });
+  }
+
   conflictAlternativesEl.addEventListener('click', (e) => {
     const switchBtn = e.target.closest('[data-switch-lhp]');
     if (switchBtn) switchToSection(switchBtn.dataset.switchLhp);
