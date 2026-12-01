@@ -1028,6 +1028,7 @@
     const raw = String(sec.maHP || '').trim();
     if (raw && raw !== normalizeHeader(sec.tenHP)) return raw;
     const lhp = String(sec.maLHP || '').trim();
+    if (/^0101\d{8,}$/.test(lhp)) return lhp.slice(0, 10);
     if (/^\d{10,}$/.test(lhp)) return lhp.slice(0, -2);
     return '';
   }
