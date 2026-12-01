@@ -1052,8 +1052,9 @@
     const maHP = getDisplayMaHP(sec);
     const maLHP = String(sec.maLHP || '').trim();
     const lop = String(sec.lopHoc || '').trim();
+    const nhom = String(sec.nhom || '').trim();
     const lhpWithClass = lop ? `${maLHP} - ${lop}` : maLHP;
-    return `${maHP}|${maHP}|${lhpWithClass}|`;
+    return `${maHP}|${maHP}|${lhpWithClass}|${nhom}`;
   }
 
   function renderCodesPanel() {
@@ -1517,6 +1518,7 @@
       phong: -1,
       soTC: -1,
       lopHoc: -1,
+      nhom: -1,
       thu: -1,
       tuTiet: -1,
       denTiet: -1,
@@ -1538,7 +1540,8 @@
       else if ((key === 'tinhchathocphan' || key === 'tinhchat' || key === 'loai') && colIdx.tinhChat === -1) colIdx.tinhChat = c;
       else if ((key === 'phong' || key === 'phonghoc') && colIdx.phong === -1) colIdx.phong = c;
       else if ((key === 'sotc' || key === 'tc' || key === 'tinchi') && colIdx.soTC === -1) colIdx.soTC = c;
-      else if ((key === 'lophoc' || key === 'lop') && colIdx.lopHoc === -1) colIdx.lopHoc = c;
+      else if ((key === 'lophoc' || key === 'lop' || key === 'lophocdukien' || key === 'lopdukien') && colIdx.lopHoc === -1) colIdx.lopHoc = c;
+      else if ((key === 'nhomth' || key === 'nhomthuchanh' || key === 'nhom') && colIdx.nhom === -1) colIdx.nhom = c;
       else if (key === 'thu' && colIdx.thu === -1) colIdx.thu = c;
       else if ((key === 'tutiet' || key === 'tietbd') && colIdx.tuTiet === -1) colIdx.tuTiet = c;
       else if ((key === 'dentiet' || key === 'tietkt') && colIdx.denTiet === -1) colIdx.denTiet = c;
@@ -1601,6 +1604,7 @@
       const phong = colIdx.phong !== -1 ? String(row[colIdx.phong] || '').trim() : '';
       const tinhChat = colIdx.tinhChat !== -1 ? String(row[colIdx.tinhChat] || '').trim() : '';
       const lopHoc = colIdx.lopHoc !== -1 ? String(row[colIdx.lopHoc] || '').trim() : '';
+      const nhom = colIdx.nhom !== -1 ? String(row[colIdx.nhom] || '').trim() : '';
       const gv = colIdx.giangVien !== -1 ? String(row[colIdx.giangVien] || '').trim() : '';
       let ghiChu = colIdx.ghiChu !== -1 ? String(row[colIdx.ghiChu] || '').trim() : '';
       const elenCell = row.find((cell) => /e[_\s-]?learn|elen|huitx/i.test(String(cell || '')));
@@ -1632,10 +1636,11 @@
 
       let sec = grouped.get(maLHP);
       if (!sec) {
-        sec = { maHP, tenHP, maLHP, lopHoc, tinhChat, ghiChu, soTC, ltList: [], thList: [] };
+        sec = { maHP, tenHP, maLHP, lopHoc, nhom, tinhChat, ghiChu, soTC, ltList: [], thList: [] };
         grouped.set(maLHP, sec);
       } else {
         if (!sec.lopHoc && lopHoc) sec.lopHoc = lopHoc;
+        if (!sec.nhom && nhom) sec.nhom = nhom;
         if (!sec.tinhChat && tinhChat) sec.tinhChat = tinhChat;
         if (!sec.ghiChu && ghiChu) sec.ghiChu = ghiChu;
       }
