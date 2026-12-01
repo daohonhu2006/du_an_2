@@ -218,13 +218,28 @@
   let cachedSuggestionPool = [];
   let searchIndexMap = new Map();
 
+  function getAcronymVariants(text) {
+    const norm = stripDiacritics(text);
+    const words = norm.split(/[^a-z0-9]+/).filter(Boolean);
+    if (words.length < 2) return '';
+    const fullInit = words.map((w) => w[0]).join('');
+    const alphaInit = words
+      .filter((w) => !/^\d+$/.test(w))
+      .map((w) => w[0])
+      .join('');
+    return [fullInit, alphaInit].filter(Boolean).join(' ');
+  }
+
   function rebuildSearchIndex() {
     const map = new Map();
     const add = (type, label) => {
       const clean = String(label || '').trim();
       if (!clean) return;
       const key = `${type}::${clean}`;
-      if (!map.has(key)) map.set(key, { type, label: clean, norm: stripDiacritics(clean) });
+      if (!map.has(key)) {
+        const initials = type === 'Môn học' ? getAcronymVariants(clean) : '';
+        map.set(key, { type, label: clean, norm: stripDiacritics(clean), initials });
+      }
     };
 
     const nextIndex = new Map();
@@ -239,8 +254,10 @@
         if (item.sess.phong) add('Phòng', item.sess.phong);
       }
 
+      const acronym = getAcronymVariants(s.tenHP);
       const fields = [
         s.tenHP,
+        acronym,
         s.lopHoc || '',
         s.maLHP,
         s.maHP,
@@ -275,7 +292,9 @@
     for (const item of cachedSuggestionPool) {
       if (item.norm === qNorm) direct.push({ ...item, score: 100 });
       else if (item.norm.startsWith(qNorm)) direct.push({ ...item, score: 90 });
-      else if (item.norm.includes(qNorm)) direct.push({ ...item, score: 80 });
+      else if (item.initials && item.initials.split(' ').some((ini) => ini === qNorm || ini.startsWith(qNorm))) {
+        direct.push({ ...item, score: 85 });
+      } else if (item.norm.includes(qNorm)) direct.push({ ...item, score: 80 });
     }
 
     if (direct.length >= 8) {
