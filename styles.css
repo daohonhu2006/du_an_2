@@ -1723,6 +1723,12 @@ dialog.auth-modal {
   background: var(--surface-alt);
 }
 
+.tools1s-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.75rem;
+}
+
 .tools1s-preview-head {
   font-size: 0.8rem;
   color: var(--text-muted);

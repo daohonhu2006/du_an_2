@@ -60,6 +60,7 @@
   const codesSummaryEl = document.getElementById('codes-summary');
   const tools1sPreviewBox = document.getElementById('tools1s-preview-box');
   const tools1sPreviewText = document.getElementById('tools1s-preview-text');
+  const tools1sSubjectsPreviewText = document.getElementById('tools1s-subjects-preview-text');
   const panelCalendar = document.getElementById('panel-calendar');
   const panelTuition = document.getElementById('panel-tuition');
   const panelAi = document.getElementById('panel-ai');
@@ -1057,22 +1058,33 @@
     return `${maHP}|${maHP}|${lhpWithClass}|${nhom}`;
   }
 
+  function getTools1sSubjectLines() {
+    const uniqueHPs = Array.from(new Set(registered.map((s) => getDisplayMaHP(s)).filter(Boolean)));
+    return uniqueHPs.map((hp) => `${hp}|${hp}`);
+  }
+
   function renderCodesPanel() {
     if (!codesTbody) return;
     if (codesSummaryEl) {
       codesSummaryEl.textContent =
         registered.length > 0
-          ? `Đang có ${registered.length} học phần đã đăng ký — bấm "Copy chuẩn Tools1s" để dán thẳng vào tools1s.com/dkmh-huit.`
+          ? `Đang có ${registered.length} học phần đã đăng ký — bấm nút Copy tương ứng để dán thẳng vào tools1s.com/dkmh-huit.`
           : 'Tổng hợp mã của các học phần bạn đã đăng ký để dán nhanh vào cổng ĐKHP.';
     }
     if (tools1sPreviewBox && tools1sPreviewText) {
       if (registered.length > 0) {
         tools1sPreviewBox.hidden = false;
+        const rowsCount = Math.min(8, Math.max(3, registered.length));
         tools1sPreviewText.value = registered.map(formatTools1sLine).join('\n');
-        tools1sPreviewText.rows = Math.min(8, Math.max(3, registered.length));
+        tools1sPreviewText.rows = rowsCount;
+        if (tools1sSubjectsPreviewText) {
+          tools1sSubjectsPreviewText.value = getTools1sSubjectLines().join('\n');
+          tools1sSubjectsPreviewText.rows = rowsCount;
+        }
       } else {
         tools1sPreviewBox.hidden = true;
         tools1sPreviewText.value = '';
+        if (tools1sSubjectsPreviewText) tools1sSubjectsPreviewText.value = '';
       }
     }
     if (registered.length === 0) {
@@ -2066,7 +2078,19 @@
         return;
       }
       const lines = registered.map(formatTools1sLine);
-      copyTextWithToast(lines.join('\n'), `chuẩn Tools1s (${registered.length} môn)`, btnPanelCopyTools1s);
+      copyTextWithToast(lines.join('\n'), `Tools1s Đăng ký lớp (${registered.length} môn)`, btnPanelCopyTools1s);
+    });
+  }
+
+  const btnPanelCopyTools1sSubjects = document.getElementById('btn-panel-copy-tools1s-subjects');
+  if (btnPanelCopyTools1sSubjects) {
+    btnPanelCopyTools1sSubjects.addEventListener('click', () => {
+      const lines = getTools1sSubjectLines();
+      if (lines.length === 0) {
+        showImportStatus('Chưa có Mã học phần nào để copy.', 'error');
+        return;
+      }
+      copyTextWithToast(lines.join('\n'), `Tools1s Danh sách môn (${lines.length} môn)`, btnPanelCopyTools1sSubjects);
     });
   }
 
