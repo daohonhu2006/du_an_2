@@ -2096,8 +2096,8 @@
         showImportStatus('Chưa có học phần nào đã đăng ký để copy.', 'error');
         return;
       }
-      const lines = registered.map(formatTools1sLine);
-      copyTextWithToast(lines.join('\n'), `Tools1s Đăng ký lớp (${registered.length} môn)`, btnPanelCopyTools1s);
+      const text = (tools1sPreviewText && tools1sPreviewText.value.trim()) || registered.map(formatTools1sLine).join('\n');
+      copyTextWithToast(text, `Tools1s Đăng ký lớp (${registered.length} môn)`, btnPanelCopyTools1s);
     });
   }
 
@@ -2105,11 +2105,12 @@
   if (btnPanelCopyTools1sSubjects) {
     btnPanelCopyTools1sSubjects.addEventListener('click', () => {
       const lines = getTools1sSubjectLines();
-      if (lines.length === 0) {
+      const text = (tools1sSubjectsPreviewText && tools1sSubjectsPreviewText.value.trim()) || lines.join('\n');
+      if (!text) {
         showImportStatus('Chưa có Mã học phần nào để copy.', 'error');
         return;
       }
-      copyTextWithToast(lines.join('\n'), `Tools1s Danh sách môn (${lines.length} môn)`, btnPanelCopyTools1sSubjects);
+      copyTextWithToast(text, `Tools1s Danh sách môn (${lines.length} môn)`, btnPanelCopyTools1sSubjects);
     });
   }
 
