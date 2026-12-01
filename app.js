@@ -58,6 +58,8 @@
   const panelCodes = document.getElementById('panel-codes');
   const codesTbody = document.getElementById('codes-tbody');
   const codesSummaryEl = document.getElementById('codes-summary');
+  const tools1sPreviewBox = document.getElementById('tools1s-preview-box');
+  const tools1sPreviewText = document.getElementById('tools1s-preview-text');
   const panelCalendar = document.getElementById('panel-calendar');
   const panelTuition = document.getElementById('panel-tuition');
   const panelAi = document.getElementById('panel-ai');
@@ -1046,13 +1048,31 @@
     }
   }
 
+  function formatTools1sLine(sec) {
+    const maHP = getDisplayMaHP(sec);
+    const maLHP = String(sec.maLHP || '').trim();
+    const lop = String(sec.lopHoc || '').trim();
+    const lhpWithClass = lop ? `${maLHP} - ${lop}` : maLHP;
+    return `${maHP}||${lhpWithClass}|`;
+  }
+
   function renderCodesPanel() {
     if (!codesTbody) return;
     if (codesSummaryEl) {
       codesSummaryEl.textContent =
         registered.length > 0
-          ? `Đang có ${registered.length} học phần đã đăng ký — bấm Copy để sao chép nhanh Mã lớp hoặc Mã môn.`
+          ? `Đang có ${registered.length} học phần đã đăng ký — bấm "Copy chuẩn Tools1s" để dán thẳng vào tools1s.com/dkmh-huit.`
           : 'Tổng hợp mã của các học phần bạn đã đăng ký để dán nhanh vào cổng ĐKHP.';
+    }
+    if (tools1sPreviewBox && tools1sPreviewText) {
+      if (registered.length > 0) {
+        tools1sPreviewBox.hidden = false;
+        tools1sPreviewText.value = registered.map(formatTools1sLine).join('\n');
+        tools1sPreviewText.rows = Math.min(8, Math.max(3, registered.length));
+      } else {
+        tools1sPreviewBox.hidden = true;
+        tools1sPreviewText.value = '';
+      }
     }
     if (registered.length === 0) {
       codesTbody.innerHTML = `
@@ -2030,6 +2050,18 @@
       if (copyBtn) {
         copyTextWithToast(copyBtn.dataset.copyText, copyBtn.dataset.copyLabel || 'Mã', copyBtn);
       }
+    });
+  }
+
+  const btnPanelCopyTools1s = document.getElementById('btn-panel-copy-tools1s');
+  if (btnPanelCopyTools1s) {
+    btnPanelCopyTools1s.addEventListener('click', () => {
+      if (registered.length === 0) {
+        showImportStatus('Chưa có học phần nào đã đăng ký để copy.', 'error');
+        return;
+      }
+      const lines = registered.map(formatTools1sLine);
+      copyTextWithToast(lines.join('\n'), `chuẩn Tools1s (${registered.length} môn)`, btnPanelCopyTools1s);
     });
   }
 

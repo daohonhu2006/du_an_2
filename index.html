@@ -219,12 +219,19 @@
             <p class="muted" id="codes-summary">Tổng hợp mã của các học phần bạn đã đăng ký để dán nhanh vào cổng ĐKHP.</p>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:0.45rem;">
-            <button type="button" id="btn-panel-copy-hp" class="btn btn-sm btn-primary">Copy tất cả Mã học phần</button>
+            <button type="button" id="btn-panel-copy-tools1s" class="btn btn-sm btn-primary" title="Định dạng: Mã học phần||Mã LHP - Lớp dự kiến|">Copy chuẩn Tools1s</button>
+            <button type="button" id="btn-panel-copy-hp" class="btn btn-sm btn-outline">Copy tất cả Mã học phần</button>
             <button type="button" id="btn-panel-copy-lhp" class="btn btn-sm btn-outline">Copy tất cả Mã lớp học phần</button>
             <button type="button" id="btn-panel-copy-lhp-comma" class="btn btn-sm btn-outline" title="Copy danh sách Mã lớp cách nhau bởi dấu phẩy">Copy Mã LHP (dấu phẩy)</button>
             <button type="button" id="btn-panel-copy-pipe" class="btn btn-sm btn-outline" title="Copy cặp Mã học phần | Mã lớp học phần">Copy Mã HP | Mã LHP</button>
             <button type="button" id="btn-panel-copy-both" class="btn btn-sm btn-success">Copy cả 2 cột (Excel)</button>
           </div>
+        </div>
+        <div id="tools1s-preview-box" class="tools1s-preview-box" hidden>
+          <div class="tools1s-preview-head">
+            <span>Mẫu dán vào <strong>tools1s.com/dkmh-huit</strong> (<code>Mã học phần||Mã LHP - Lớp dự kiến|</code>):</span>
+          </div>
+          <textarea id="tools1s-preview-text" class="tools1s-preview-text" readonly rows="4" aria-label="Dữ liệu copy chuẩn Tools1s"></textarea>
         </div>
         <div class="table-wrap">
           <table class="catalog-table codes-table">
