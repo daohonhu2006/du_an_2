@@ -1053,7 +1053,7 @@
     const maLHP = String(sec.maLHP || '').trim();
     const lop = String(sec.lopHoc || '').trim();
     const lhpWithClass = lop ? `${maLHP} - ${lop}` : maLHP;
-    return `${maHP}||${lhpWithClass}|`;
+    return `${maHP}|${maHP}|${lhpWithClass}|`;
   }
 
   function renderCodesPanel() {
